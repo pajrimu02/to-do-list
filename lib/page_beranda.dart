@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class PageBeranda extends StatefulWidget {
   const PageBeranda({super.key});
@@ -8,11 +10,10 @@ class PageBeranda extends StatefulWidget {
 }
 
 class _PageBerandaState extends State<PageBeranda> {
-  final TextEditingController tugasController = TextEditingController();
+  final tugasController = TextEditingController();
 
   List<Map<String, dynamic>> daftarTugas = [];
 
-  // Fungsi tambah tugas
   void tambahTugas() {
     if (tugasController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -26,12 +27,10 @@ class _PageBerandaState extends State<PageBeranda> {
         'nama': tugasController.text.trim(),
         'selesai': false,
       });
-
       tugasController.clear();
     });
   }
 
-  // Fungsi hapus tugas
   void hapusTugas(int index) {
     setState(() {
       daftarTugas.removeAt(index);
@@ -46,6 +45,8 @@ class _PageBerandaState extends State<PageBeranda> {
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -55,12 +56,30 @@ class _PageBerandaState extends State<PageBeranda> {
         centerTitle: true,
         backgroundColor: Colors.green,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Logout',
+            onPressed: () async {
+              await FirebaseAuth.instance.signOut();
+            },
+          ),
+        ],
       ),
 
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
+            Text(
+              'Selamat datang, ${user?.email ?? ''}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+
             const SizedBox(height: 20),
 
             const Text(
@@ -73,7 +92,6 @@ class _PageBerandaState extends State<PageBeranda> {
 
             const SizedBox(height: 20),
 
-            // Form tambah tugas
             TextField(
               controller: tugasController,
               decoration: InputDecoration(
@@ -88,7 +106,6 @@ class _PageBerandaState extends State<PageBeranda> {
 
             const SizedBox(height: 12),
 
-            // Tombol tambah
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -105,7 +122,6 @@ class _PageBerandaState extends State<PageBeranda> {
 
             const SizedBox(height: 25),
 
-            // Daftar tugas
             Expanded(
               child: daftarTugas.isEmpty
                   ? const Center(
